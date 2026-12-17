@@ -168,8 +168,8 @@ details.log[open] summary::before{transform:rotate(90deg)}
 .step h3{font-size:15px;margin:8px 0 4px}.step p{margin:0;font-size:13px;color:var(--mute)}
 .step a{color:var(--blue);font-weight:600;text-decoration:none}.step a:hover{text-decoration:underline}
 .plats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
-.hero-rp{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin:-8px 0 12px;padding:8px 8px 8px 18px;border:1px solid var(--line2);border-radius:14px;background:var(--card);box-shadow:var(--sh1);box-sizing:border-box}
-.hero:has(#onb.hidden) .hero-rp,.hero:has(#onb.hidden) .rp-ex{max-width:860px}
+.hero-rp{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin:-8px 0 24px;padding:8px 8px 8px 18px;border:1px solid var(--line2);border-radius:14px;background:var(--card);box-shadow:var(--sh1);box-sizing:border-box}
+.hero:has(#onb.hidden) .hero-rp{max-width:860px}
 .cmd{display:inline-flex;align-items:center;gap:0;border:1px solid var(--line2);border-radius:8px;background:var(--sunk);overflow:hidden;max-width:100%}
 .cmd code{font:12.5px var(--mono);padding:5px 10px;color:var(--ink);white-space:nowrap;overflow:auto}
 .cmd button{border:0;border-left:1px solid var(--line2);background:var(--card);font:inherit;font-size:12px;padding:5px 10px;cursor:pointer;color:var(--ink2)}
@@ -189,12 +189,6 @@ details.log[open] summary::before{transform:rotate(90deg)}
 .steps .cmd{align-self:stretch}.steps .cmd code{flex:1;white-space:normal;overflow-wrap:anywhere}
 .steps a.btn{text-decoration:none;height:34px;font-size:13px}
 @media (max-width:900px){.steps{grid-template-columns:1fr}}
-.rp-ex{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-4px 0 24px}
-.rp-ex>span{font-size:13px;color:var(--mute);margin-right:2px}
-.rp-ex button{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:1px solid var(--line2);border-radius:999px;background:var(--card);font:inherit;font-size:13px;color:inherit;cursor:pointer}
-.rp-ex button:hover{border-color:var(--blue);color:var(--blue)}
-.rp-ex button i{width:7px;height:7px;border-radius:50%;flex:none}
-.rp-ex button em{font-style:normal;color:var(--mute);font-size:12px}
 .hero-rp b{font-size:14px;white-space:nowrap}
 .hero-rp .in{height:40px;border:0;background:transparent;font-size:14px;padding:0 4px}
 .hero-rp .in:focus{outline:none}
@@ -643,13 +637,6 @@ details.log:not([open]){display:none}
         <input class="in" id="heroUrl" type="text" placeholder="已经有想做的爆款？粘贴抖音、小红书、X、TikTok 等链接" aria-label="爆款链接">
         <button class="btn primary" type="submit">复刻同款</button>
       </form>
-      <div class="rp-ex rp-only" id="rpEx"><span>没有链接？点一个爆款试试：</span>
-        <button type="button" data-u="https://www.douyin.com/video/7700484469957856550"><i style="background:var(--dy)"></i>抖音 · 是谁偷走了你的精力 <em>6.7 万赞</em></button>
-        <button type="button" data-u="https://www.xiaohongshu.com/explore/6afaef19000000002a02c4c4"><i style="background:var(--xhs)"></i>小红书图文 · 审美积累丨围巾篇 <em>780 收藏</em></button>
-        <button type="button" data-u="https://www.xiaohongshu.com/explore/6b0cef20000000002b01aa3b"><i style="background:var(--xhs)"></i>小红书视频 · AI 写 PLC 已经大结局了 <em>153 收藏</em></button>
-        <button type="button" data-u="https://x.com/nima2qisi2/status/2130623492672667708"><i style="background:var(--x)"></i>X · 鬼脸接雨 <em>6 万浏览</em></button>
-        <button type="button" data-u="https://x.com/McDonalds/status/2122706628948504809"><i style="background:var(--x)"></i>X · 麦当劳小鬼当家广告 <em>121 万浏览</em></button>
-      </div>
       <div class="hero-grid">
     <div class="onb hidden" id="onb">
       <p class="onb-t"><span class="k">第一步</span>填一个 Monid Key</p><p class="onb-s">YouTube、TikTok、Reddit 免费搜，填好就能开始。</p>
@@ -1063,7 +1050,6 @@ $('#rpAnyQ').addEventListener('click',()=>rpAny(false));
 document.addEventListener('click',async e=>{const b=e.target.closest('.cp-cmd');if(!b)return;const t=b.previousElementSibling.textContent;
   try{await navigator.clipboard.writeText(t)}catch{window.prompt('复制下面的命令',t);return}b.textContent='已复制';setTimeout(()=>b.textContent='复制',1500)});
 $('#rpSetup').open=localStorage.getItem('vt-setup')!=='0';$('#rpSetup').addEventListener('toggle',()=>localStorage.setItem('vt-setup',$('#rpSetup').open?'1':'0'));
-$('#rpEx').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;$('#heroUrl').value=b.dataset.u;$('#heroRp button').focus()});
 $('#heroRp').addEventListener('submit',e=>{e.preventDefault();const v=$('#heroUrl').value.trim();if(!v){$('#heroUrl').focus();return}
   closePops();if(!$('#onb').classList.contains('hidden'))onbDone();
   const has=TOPICS.length||Object.values(D).some(a=>Array.isArray(a)&&a.length);$('#rpUrl').value=v;showOut(has?$('#outTitle').textContent:'复刻同款',!has);$('#prog').classList.add('hidden');setTab('R');
