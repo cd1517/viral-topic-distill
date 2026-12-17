@@ -700,6 +700,7 @@ function persist(){const o={};F.forEach(id=>o[id]=$('#'+id).value);o.deep=$('#de
   if($('#remember').checked&&$('#key').value)localStorage.setItem('vt-key',$('#key').value.trim());else localStorage.removeItem('vt-key');
   if($('#premember').checked&&$('#pkey').value)localStorage.setItem('vt-pkey',$('#pkey').value.trim());else localStorage.removeItem('vt-pkey');plan();keyUi()}
 document.querySelectorAll('aside input,aside select').forEach(el=>el.addEventListener('input',persist));
+['#key','#pkey'].forEach(id=>{const el=$(id);if(!el.closest('aside'))el.addEventListener('input',persist)});
 $('#remember').addEventListener('change',persist);$('#premember').addEventListener('change',persist);$('#deep').addEventListener('change',persist);
 
 // ---------- 调用计划 ----------
