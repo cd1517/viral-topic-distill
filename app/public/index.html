@@ -287,8 +287,13 @@ details.log[open] summary::before{transform:rotate(90deg)}
 .empty{color:var(--mute);text-align:center;padding:32px 12px;font-size:13px;border:1px dashed var(--line2);border-radius:var(--r);background:var(--sunk);margin:0}
 
 /* 复刻同款：卡片入口 */
-.vw{display:flex;flex-direction:column;gap:8px;min-width:0}.vw .vc{flex:1}
-.vw .rp-open{align-self:flex-start}
+.vw{display:flex;flex-direction:column;gap:0;min-width:0;border-radius:var(--r);transition:transform .15s,box-shadow .15s}.vw .vc{flex:1}
+.vw:has(.rp-open) .vc{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:0}
+.vw:has(.rp-open) .vc:hover{transform:none;box-shadow:none}
+.vw:has(.rp-open):hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.vw .rp-open{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:42px;margin:0;border:1px solid var(--line);border-top:1px solid var(--line);border-radius:0 0 var(--r) var(--r);background:var(--blue2);color:var(--blue);font-size:14px;font-weight:700;transition:background .15s,color .15s}
+.vw:hover .rp-open,.vw .rp-open:focus-visible{background:var(--blue);color:#fff;border-color:var(--blue)}
+.vw .rp-open svg{width:15px;height:15px}
 .vw.on .vc{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
 .lw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
 .lw.on .li{background:var(--blue2)}
