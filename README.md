@@ -22,7 +22,7 @@
 ### 1. 准备 Key
 
 1. 注册 [Monid](https://monid.ai?fpr=lonely)
-2. 打开 [API Keys 页面](https://app.monid.ai/access/api-keys)，新建一个 Key
+2. 打开 [API Keys 页面](https://monid.ai?fpr=lonely)，新建一个 Key
 3. 粘贴到网页左上角，点「查余额」，能显示余额就说明 Key 可以用
 
 没有 Key 的话，可以先点右边的「先看示例结果」，看看跑出来是什么样子。示例是一次真实运行的数据（AI 视频赛道）。
