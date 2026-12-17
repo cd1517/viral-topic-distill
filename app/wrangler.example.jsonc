@@ -4,7 +4,7 @@
   // "account_id": "你的 Cloudflare 账号 ID，只有一个账号时可以不填",
   "main": "worker.js",
   "compatibility_date": "2026-09-05",
-  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] }
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/popost/*"] }
   // 绑定自己的域名：
   // ,"routes": [{ "pattern": "你的域名", "custom_domain": true }]
 }
