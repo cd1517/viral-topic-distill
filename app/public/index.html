@@ -170,6 +170,27 @@ details.log[open] summary::before{transform:rotate(90deg)}
 .plats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
 .hero-rp{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin:-8px 0 12px;padding:8px 8px 8px 18px;border:1px solid var(--line2);border-radius:14px;background:var(--card);box-shadow:var(--sh1);box-sizing:border-box}
 .hero:has(#onb.hidden) .hero-rp,.hero:has(#onb.hidden) .rp-ex{max-width:860px}
+.rp-hint{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-12px 0 24px;font-size:13px;color:var(--mute)}
+.hero:has(#onb.hidden) .rp-hint{max-width:860px}
+.cmd{display:inline-flex;align-items:center;gap:0;border:1px solid var(--line2);border-radius:8px;background:var(--sunk);overflow:hidden;max-width:100%}
+.cmd code{font:12.5px var(--mono);padding:5px 10px;color:var(--ink);white-space:nowrap;overflow:auto}
+.cmd button{border:0;border-left:1px solid var(--line2);background:var(--card);font:inherit;font-size:12px;padding:5px 10px;cursor:pointer;color:var(--ink2)}
+.cmd button:hover{color:var(--blue)}
+.rp-setup{padding:0;overflow:hidden}
+.rp-setup>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:16px 20px;cursor:pointer}
+.rp-setup>summary::-webkit-details-marker{display:none}
+.rp-setup>summary h2{margin:0;font-size:16px}
+.rp-setup>summary .note{flex:1}
+.rp-setup>summary .chev{color:var(--mute);transition:transform .15s}
+.rp-setup[open]>summary .chev{transform:rotate(180deg)}
+.steps{list-style:none;margin:0;padding:0 20px 18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;counter-reset:st}
+.steps li{counter-increment:st;border:1px solid var(--line);border-radius:12px;padding:14px 14px 14px 14px;background:var(--bg,transparent);display:flex;flex-direction:column;gap:8px}
+.steps li b{display:flex;align-items:center;gap:8px;font-size:14px}
+.steps li b::before{content:counter(st);width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:12px;flex:none}
+.steps li span{font-size:12.5px;color:var(--mute);line-height:1.55}
+.steps .cmd{align-self:stretch}.steps .cmd code{flex:1;white-space:normal;overflow-wrap:anywhere}
+.steps a.btn{text-decoration:none;height:34px;font-size:13px}
+@media (max-width:900px){.steps{grid-template-columns:1fr}}
 .rp-ex{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-4px 0 24px}
 .rp-ex>span{font-size:13px;color:var(--mute);margin-right:2px}
 .rp-ex button{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:1px solid var(--line2);border-radius:999px;background:var(--card);font:inherit;font-size:13px;color:inherit;cursor:pointer}
@@ -626,6 +647,7 @@ details.log:not([open]){display:none}
         <button type="button" data-u="https://x.com/nima2qisi2/status/2130623492672667708"><i style="background:var(--x)"></i>X · 鬼脸接雨 <em>6 万浏览</em></button>
         <button type="button" data-u="https://x.com/McDonalds/status/2122706628948504809"><i style="background:var(--x)"></i>X · 麦当劳小鬼当家广告 <em>121 万浏览</em></button>
       </div>
+      <p class="rp-hint rp-only">第一次用复刻，先在 Claude Code、Codex 等 Agent 的电脑上装好开源插件 popost：<span class="cmd"><code>npm install -g popost &amp;&amp; popost install</code><button type="button" class="cp-cmd">复制</button></span></p>
       <div class="hero-grid">
     <div class="onb hidden" id="onb">
       <p class="onb-t"><span class="k">第一步</span>填一个 Monid Key</p><p class="onb-s">YouTube、TikTok、Reddit 免费搜，填好就能开始。</p>
@@ -688,6 +710,15 @@ details.log:not([open]){display:none}
     </div>
 
     <div class="pane hidden rp-only" id="paneR">
+      <details class="card rp-setup" id="rpSetup" open>
+        <summary><span class="paste-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg></span>
+          <div style="flex:1"><h2>开始前：三步用上 popost</h2><span class="note">popost 是开源免费的爆款复刻插件，装在你自己的 Agent 里，生成在你自己的账户里完成</span></div><span class="chev" aria-hidden="true">▾</span></summary>
+        <ol class="steps">
+          <li><b>安装 popost</b><span>在终端运行一次。Claude Code、Codex、Cursor 等 Agent 都能用。</span><span class="cmd"><code>npm install -g popost &amp;&amp; popost install</code><button type="button" class="cp-cmd">复制</button></span></li>
+          <li><b>注册，拿 API Key</b><span>解析原帖和生成用的是你 popost 账户的算力。Key 填到右上角「popost Key」。</span><span><a class="btn" href="https://popost.ai/?ref=ZimkWbOe" target="_blank" rel="noopener">注册 popost</a> <a class="btn" href="https://github.com/PopostAI/popost" target="_blank" rel="noopener">GitHub</a></span></li>
+          <li><b>粘贴链接，复制指令</b><span>在下面粘贴爆款链接，写上你的内容，点「一键复制」，发给 Agent。它会拆解原片，报价后再生成。</span></li>
+        </ol>
+      </details>
       <section class="card paste" id="rpAny">
         <div class="card-h"><span class="paste-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg></span>
           <div><h2>粘贴任意链接复刻</h2><span class="note">抖音、视频号、小红书、TikTok、X、B 站等链接都行，不用先搜集爆款</span></div></div>
@@ -921,7 +952,7 @@ function rpMake(c){
         <p class="rp-msg">用 popost 读出原帖的封面、视频、文案和数据；同一链接解析过不会再扣算力。</p><div class="rp-o1"></div></div>
       <div class="rp-sec rp-s3"><div class="rp-sh"><h4><span class="ix">2</span>编辑指令</h4><span class="rp-msg rp-mode">按通用模板生成，可以直接改</span><div class="acts"><button class="mini pri rp-cp" type="button">一键复制</button></div></div>
         <textarea class="in rpo" aria-label="复刻指令" spellcheck="false"></textarea>
-        <p class="rp-tip">复制后粘贴到 Claude Code、Codex 等 Agent 里：Agent 会下载原视频、逐镜头拆解，和你确认方案、报价后再生成。首次使用先发：<code>npm install -g popost &amp;&amp; popost install</code></p></div>
+        <p class="rp-tip">复制后粘贴到 Claude Code、Codex 等 Agent 里：Agent 会下载原视频、逐镜头拆解，和你确认方案、报价后再生成。还没装 popost 的话，先看上面的三步。</p></div>
     </div>`;
   rpSync(el);return el}
 
@@ -1027,6 +1058,9 @@ function rpAny(parse){
   if(parse)rpParse(el);else rpSkip(el)}
 $('#rpAnyF').addEventListener('submit',e=>{e.preventDefault();rpAny(true)});
 $('#rpAnyQ').addEventListener('click',()=>rpAny(false));
+document.addEventListener('click',async e=>{const b=e.target.closest('.cp-cmd');if(!b)return;const t=b.previousElementSibling.textContent;
+  try{await navigator.clipboard.writeText(t)}catch{window.prompt('复制下面的命令',t);return}b.textContent='已复制';setTimeout(()=>b.textContent='复制',1500)});
+$('#rpSetup').open=localStorage.getItem('vt-setup')!=='0';$('#rpSetup').addEventListener('toggle',()=>localStorage.setItem('vt-setup',$('#rpSetup').open?'1':'0'));
 $('#rpEx').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;$('#heroUrl').value=b.dataset.u;$('#heroRp button').focus()});
 $('#heroRp').addEventListener('submit',e=>{e.preventDefault();const v=$('#heroUrl').value.trim();if(!v){$('#heroUrl').focus();return}
   closePops();if(!$('#onb').classList.contains('hidden'))onbDone();
