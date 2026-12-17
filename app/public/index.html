@@ -164,6 +164,12 @@ details.log[open] summary::before{transform:rotate(90deg)}
 .step h3{font-size:15px;margin:8px 0 4px}.step p{margin:0;font-size:13px;color:var(--mute)}
 .step a{color:var(--blue);font-weight:600;text-decoration:none}.step a:hover{text-decoration:underline}
 .plats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.hero-rp{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;max-width:760px;margin:-8px 0 24px;padding:8px 8px 8px 16px;border:1px solid var(--line2);border-radius:14px;background:#fff}
+.hero-rp b{font-size:14px;white-space:nowrap}
+.hero-rp .in{height:40px;border:0;background:transparent;font-size:14px;padding:0 4px}
+.hero-rp .in:focus{outline:none}
+.hero-rp:focus-within{border-color:var(--blue)}
+@media (max-width:640px){.hero-rp{grid-template-columns:1fr;padding:12px}.hero-rp .in{border:1px solid var(--line2);border-radius:10px;padding:0 10px}}
 .plat{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:12.5px;font-weight:600}
 .dot{width:8px;height:8px;border-radius:50%;flex:none}
 .hero-acts{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:32px}
@@ -597,6 +603,11 @@ details.log:not([open]){display:none}
         <span class="plat"><i class="dot" style="background:var(--xhs)"></i>小红书 <span class="tag paid">按次</span></span>
         <span class="plat"><i class="dot" style="background:var(--dy)"></i>抖音 <span class="tag paid">按次</span></span>
       </div>
+      <form class="hero-rp rp-only" id="heroRp" autocomplete="off">
+        <b>复刻爆款</b>
+        <input class="in" id="heroUrl" type="text" placeholder="已经有想做的爆款？粘贴抖音、小红书、X、TikTok 等链接" aria-label="爆款链接">
+        <button class="btn primary" type="submit">复刻同款</button>
+      </form>
       <div class="hero-grid">
     <div class="onb hidden" id="onb">
       <p class="onb-t"><span class="k">第一步</span>填一个 Monid Key</p><p class="onb-s">YouTube、TikTok、Reddit 免费搜，填好就能开始。</p>
@@ -939,7 +950,7 @@ function rpPostHtml(p){
 async function rpParse(el){
   const c=el._c;if(c.busy)return;
   const m=el.querySelector('.rp-s1 .rp-msg'),o=el.querySelector('.rp-o1'),b=el.querySelector('.rp-parse'),sk=el.querySelector('.rp-skip');
-  if(!pkey()){m.className='rp-msg';m.innerHTML='<span style="color:var(--red)">先在左边填 popost API Key</span>，或者点「不解析，直接生成指令」。';$('#pkey').focus();return}
+  if(!pkey()){m.className='rp-msg';m.innerHTML='<span style="color:var(--red)">先在右上角填 popost API Key</span>，或者点「不解析，直接生成指令」。';$('#pkey').focus();return}
   c.busy=1;busyBtn(b,'解析中…');setSt(el,1,'run');o.innerHTML='<div class="rp-prog"><i></i></div>';
   const bar=o.querySelector('i'),t0=Date.now(),tick=()=>{const s=Math.round((Date.now()-t0)/1000);m.className='rp-msg';m.textContent=`解析中 · 已等 ${s} 秒（B 站、视频号等可能要 2 分钟左右）`;bar.style.width=Math.min(95,8+s/1.6)+'%'};tick();
   let task=null,err='';
@@ -998,6 +1009,10 @@ function rpAny(parse){
   if(parse)rpParse(el);else rpSkip(el)}
 $('#rpAnyF').addEventListener('submit',e=>{e.preventDefault();rpAny(true)});
 $('#rpAnyQ').addEventListener('click',()=>rpAny(false));
+$('#heroRp').addEventListener('submit',e=>{e.preventDefault();const v=$('#heroUrl').value.trim();if(!v){$('#heroUrl').focus();return}
+  closePops();if(!$('#onb').classList.contains('hidden'))onbDone();
+  $('#rpUrl').value=v;showOut('复刻同款');$('#prog').classList.add('hidden');setTab('R');
+  rpAny(true);if(!pkey())openPk()});
 
 // popost 余额
 const TIER={free:'免费版',pro:'Pro',plus:'Plus',team:'团队版'};
@@ -1135,6 +1150,7 @@ function keyUi(){const k=!!key(),pk=!!pkey();
 // 第一次来（没有 Key）：填 Key 的地方放在左栏顶部；填好后收进顶栏
 function onbDone(){$('#kPop').append($('#kBox'));$('#onb').classList.add('hidden')}
 const kHome=()=>$('#onb').contains($('#kBox'))&&!$('#onb').classList.contains('hidden')&&!$('#intro').classList.contains('hidden');
+function openPk(){closePops('#pkPop');$('#pkPop').classList.remove('hidden');$('#pkBtn').setAttribute('aria-expanded','true');$('#pkey').focus()}
 function openKey(){if(kHome()){$('#key').focus();return}$('#kPop').append($('#kBox'));closePops('#kPop');$('#kPop').classList.remove('hidden');$('#kBtn').setAttribute('aria-expanded','true');$('#key').focus()}
 $('#onbOk').addEventListener('click',()=>{if(!key()){$('#key').focus();$('#balv').innerHTML='<span style="color:var(--red)">先粘贴 Key</span>';return}onbDone()});
 if(key())onbDone();else $('#onb').classList.remove('hidden');
