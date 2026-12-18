@@ -434,6 +434,16 @@ label.mini{cursor:pointer}
 .h-it b{font-size:13.5px}
 .h-it .s{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .h-it .x{width:30px;padding:0;font-size:16px}
+.h-tabs{display:flex;align-items:center;gap:4px;padding:8px 16px 0;border-bottom:1px solid var(--line)}
+.h-tabs button{border:0;background:none;font:inherit;font-size:13px;color:var(--mute);padding:8px 10px;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
+.h-tabs button.on{color:var(--ink);border-bottom-color:var(--blue);font-weight:600}
+.h-tabs button span{font-size:11.5px;color:var(--faint);margin-left:2px}
+.h-tabs .sp{flex:1}.h-tabs .mini{height:26px;padding:0 10px;font-size:12px;margin-bottom:6px}
+.h-tabs .mini.on{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 35%,transparent)}
+.hr-th{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none;background:var(--sunk)}
+.hr-th.ph{display:grid;place-items:center;font-size:11px;color:var(--faint)}
+.h-it .st{width:30px;padding:0;font-size:15px;color:var(--faint)}.h-it .st.on{color:var(--amber)}
+.rp-fav.on{color:var(--amber)}
 .h-empty{font-size:12.5px;color:var(--mute);padding:16px;margin:0;text-align:center}
 .h-fav{padding:12px 16px;border-top:1px solid var(--line);background:var(--sunk)}
 .h-fh{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px}
@@ -548,8 +558,9 @@ details.log:not([open]){display:none}
     <div class="pop-w"><button class="mini" id="histBtn" type="button" aria-expanded="false" aria-controls="histPop"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span class="tb-t">历史记录</span><span class="cnt" id="histN"></span></button>
       <div class="pop hidden" id="histPop" role="dialog" aria-label="历史记录">
         <div class="pop-h"><b>历史记录</b><span class="note">存在这台电脑的浏览器里</span><span class="sp"></span><button class="mini" id="hExp" type="button">导出备份</button><label class="mini" for="hImp">导入</label><input id="hImp" type="file" accept="application/json,.json" class="hidden"></div>
-        <div class="h-list" id="hList"></div>
-        <div class="h-fav"><div class="h-fh"><b>★ 收藏的选题</b><span class="note" id="favN"></span><span class="sp"></span><button class="mini ghost" id="favCp" type="button">全部复制为 Markdown</button></div><div id="favList"></div></div>
+        <div class="h-tabs" role="tablist"><button type="button" role="tab" data-h="S" class="on">搜集<span id="hnS"></span></button><button type="button" role="tab" data-h="R">复刻<span id="hnR"></span></button><span class="sp"></span><button class="mini ghost hidden" id="hrFo" type="button" aria-pressed="false">★ 只看收藏</button></div>
+        <div class="h-list" id="hList"></div><div class="h-list hidden" id="hRp"></div>
+        <div class="h-fav" id="hFav"><div class="h-fh"><b>★ 收藏的选题</b><span class="note" id="favN"></span><span class="sp"></span><button class="mini ghost" id="favCp" type="button">全部复制为 Markdown</button></div><div id="favList"></div></div>
         <p class="pop-note" id="hNote">换电脑、换浏览器或清除网站数据会丢，重要的记得「导出备份」。</p>
       </div>
     </div>
@@ -942,7 +953,7 @@ function rpSync(el){const c=el._c,o=el.querySelector('.rpo');
 function rpMake(c){
   const el=document.createElement('div');el.className='rpp';el._c=Object.assign(c,{mode:'tpl'});
   const short=c.url.replace(/^https?:\/\/(www\.)?/,'').slice(0,64);
-  el.innerHTML=`<div class="rp-h"><b>复刻同款</b><span class="src"><span class="rp-srcl">${esc(c.src)}</span> · <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(short)}</a></span><button class="mini ghost rp-x" type="button" aria-label="收起复刻面板">×</button></div>
+  el.innerHTML=`<div class="rp-h"><b>复刻同款</b><span class="src"><span class="rp-srcl">${esc(c.src)}</span> · <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(short)}</a></span><button class="mini ghost rp-fav hidden" type="button" aria-pressed="false">☆ 收藏</button><button class="mini ghost rp-x" type="button" aria-label="收起复刻面板">×</button></div>
     <div class="rp-steps">${['解析预览','编辑指令'].map((t,i)=>`<span class="rp-st" data-n="${i+1}" data-s="idle"><span class="ix">${i+1}</span>${t}<span class="ss">未开始</span></span>`).join('<i class="rp-arrow" aria-hidden="true"></i>')}</div>
     <div class="rp-b">
       <div class="rp-sec"><div class="rp-form"><textarea class="in rpt" aria-label="我的内容是" placeholder="我的内容是：例如 我们的角色小雨穿旗袍，在老街茶庄门口跳这段舞"></textarea>
@@ -1017,7 +1028,9 @@ async function rpParse(el){
   const p=c.post=task.post;c.src=PPF[p.platform]||c.src;el.querySelector('.rp-srcl').textContent=c.src;
   const ch=Number(task.chargedCredits)||0;m.className='rp-msg ok';m.textContent=ch?`解析完成 · 本次扣 ${ch} 算力`:'解析完成 · 这条之前解析过，没有再扣算力';
   o.innerHTML=rpPostHtml(p);setSt(el,1,'done');b.classList.add('hidden');sk.classList.add('hidden');
-  rpSync(el);
+  rpSync(el);rpSave(el);
+  rpVideo(el);}
+async function rpVideo(el){const c=el._c,p=c.post,o=el.querySelector('.rp-o1');
   if(p.kind==='video'&&p.id){
     const vn=o.querySelector('.rp-vn');
     try{const v=await ppApi(`/inspirations/${encodeURIComponent(p.id)}/video`),u=v.j?.data?.url;
@@ -1040,14 +1053,15 @@ async function copyRp(b){
 document.addEventListener('click',e=>{
   const t=e.target,o=t.closest('.rp-open');if(o){openRp(o);return}
   const el=t.closest('.rpp');if(!el)return;
-  if(t.closest('.rp-x'))closeRp(el);else if(t.closest('.rp-parse'))rpParse(el);else if(t.closest('.rp-skip'))rpSkip(el);
+  if(t.closest('.rp-x'))closeRp(el);else if(t.closest('.rp-parse'))rpParse(el);else if(t.closest('.rp-skip'))rpSkip(el);else if(t.closest('.rp-fav'))rpFav(el);
   else if(t.closest('.rp-cp'))copyRp(t.closest('.rp-cp'));
   else if(t.closest('.rp-more')){const x=el.querySelector('.rp-text'),b=t.closest('.rp-more');b.textContent=x.classList.toggle('open')?'收起':'展开全文'}
   else if(t.matches('.rp-thumbs img')){const m=el.querySelector('.rp-mv img');if(m)m.src=t.src}});
 document.addEventListener('input',e=>{const el=e.target.closest('.rpp');if(!el)return;
+  rpUpd(el);
   if(e.target.matches('.rpo')){el._c.mode='edited';el.querySelector('.rp-mode').textContent='已手动修改';return}
   if(e.target.matches('.rpt'))rpSync(el)});
-document.addEventListener('change',e=>{const el=e.target.closest('.rpp');if(!el||!e.target.matches('.rp-pf,.rp-lg,.rp-snd'))return;
+document.addEventListener('change',e=>{const el=e.target.closest('.rpp');if(!el||!e.target.matches('.rp-pf,.rp-lg,.rp-snd'))return;rpUpd(el);
   if(el._c.mode==='tpl')rpSync(el);else el.querySelector('.rp-mode').textContent='选项改了：你改过指令，请在指令里手动改对应那一行'});
 
 // 粘贴任意链接
@@ -1214,8 +1228,8 @@ keyUi();
 
 // ---------- 历史记录和收藏：存在这台电脑的浏览器里（IndexedDB） ----------
 let CUR_RUN=null,EVI=null,EXP={},VIEW='card',FAV=new Set();const LIM=12;
-const DB=(()=>{let o;const open=()=>o||(o=new Promise((res,rej)=>{const r=indexedDB.open('vt-history',1);
-    r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('runs',{keyPath:'id'});d.createObjectStore('favs',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+const DB=(()=>{let o;const open=()=>o||(o=new Promise((res,rej)=>{const r=indexedDB.open('vt-history',2);
+    r.onupgradeneeded=()=>{const d=r.result;['runs','favs','rps'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
   const tx=async(st,mode,fn)=>{const d=await open();return new Promise((res,rej)=>{const t=d.transaction(st,mode),q=fn(t.objectStore(st));t.oncomplete=()=>res(q?.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})};
   return {all:st=>tx(st,'readonly',s=>s.getAll()),get:(st,id)=>tx(st,'readonly',s=>s.get(id)),put:(st,v)=>tx(st,'readwrite',s=>s.put(v)),del:(st,id)=>tx(st,'readwrite',s=>s.delete(id))}})();
 const when=t=>{const d=new Date(t),n=new Date(),hm=d.toTimeString().slice(0,5),day=86400000,z=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),g=(z(n)-z(d))/day;
@@ -1227,9 +1241,9 @@ async function saveRun(){
   try{await DB.put('runs',CUR_RUN);navigator.storage?.persist?.();refreshHist()}catch(e){CUR_RUN=null;console.warn('历史记录没存上',e)}}
 async function updateRun(){if(!CUR_RUN)return;CUR_RUN.topics=TOPICS;CUR_RUN.D=D;try{await DB.put('runs',CUR_RUN);refreshHist()}catch{}}
 async function refreshHist(){
-  let runs=[],favs=[];try{[runs,favs]=await Promise.all([DB.all('runs'),DB.all('favs')])}catch{$('#hList').innerHTML='<p class="h-empty">这个浏览器不支持本地存储（可能是无痕模式），历史记录用不了。</p>';return}
+  let runs=[],favs=[],rps=[];try{[runs,favs,rps]=await Promise.all([DB.all('runs'),DB.all('favs'),DB.all('rps')])}catch{$('#hList').innerHTML='<p class="h-empty">这个浏览器不支持本地存储（可能是无痕模式），历史记录用不了。</p>';return}
   runs.sort((a,b)=>b.ts-a.ts);favs.sort((a,b)=>b.ts-a.ts);FAV=new Set(favs.map(f=>f.id));
-  $('#histN').textContent=runs.length||'';
+  $('#histN').textContent=runs.length+rps.length||'';rpList(rps);$('#hnS').textContent=runs.length||'';if(!HT_PICK){HT_PICK=1;if(!runs.length&&rps.length)hTab('R')}
   const fc=id=>favs.filter(f=>f.runId===id).length,n=r=>['yt','tt','ch','rd','x','xhs','dy'].reduce((a,k)=>a+(r.D?.[k]?.length||0),0),c=r=>(r.D?.runs||[]).reduce((a,x)=>a+(x.cost||0),0);
   $('#hList').innerHTML=runs.length?runs.map(r=>`<div class="h-it${CUR_RUN?.id===r.id?' on':''}"><div class="m"><b>${esc(r.title)}</b>${CUR_RUN?.id===r.id?' <span class="tag blue">当前</span>':''}
     <div class="s">${when(r.ts)} · ${n(r)} 条内容 · 花费 $${c(r).toFixed(4)} · ${r.topics?.length?`${r.topics.length} 个选题`:'未出选题'}${fc(r.id)?` · 收藏 ${fc(r.id)}`:''}</div></div>
@@ -1259,14 +1273,51 @@ $('#favCp').addEventListener('click',async()=>{const fs=(await DB.all('favs')).s
   try{await navigator.clipboard.writeText(md);$('#favCp').textContent='已复制'}catch{window.prompt('复制下面的内容',md)}setTimeout(()=>$('#favCp').textContent='全部复制为 Markdown',1500)});
 // 备份：图片转成文本存进 JSON
 const b2d=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
-$('#hExp').addEventListener('click',async()=>{const runs=await DB.all('runs'),favs=await DB.all('favs');
+$('#hExp').addEventListener('click',async()=>{const runs=await DB.all('runs'),favs=await DB.all('favs'),rps=await DB.all('rps');
   for(const r of runs)for(const a of Object.values(r.covers||{}))for(const c of a)if(c.b instanceof Blob)c.b=await b2d(c.b);
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'viral-topic-distill',v:1,runs,favs})],{type:'application/json'}));a.download=`选题历史备份-${new Date().toISOString().slice(0,10)}.json`;a.click()});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'viral-topic-distill',v:2,runs,favs,rps})],{type:'application/json'}));a.download=`选题历史备份-${new Date().toISOString().slice(0,10)}.json`;a.click()});
 $('#hImp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const j=JSON.parse(await f.text());if(j.app!=='viral-topic-distill')throw 0;
     for(const r of j.runs||[]){for(const a of Object.values(r.covers||{}))for(const c of a)if(typeof c.b==='string')c.b=await (await fetch(c.b)).blob();await DB.put('runs',r)}
-    for(const x of j.favs||[])await DB.put('favs',x);$('#hNote').textContent=`导入了 ${(j.runs||[]).length} 条记录、${(j.favs||[]).length} 条收藏。`}
+    for(const x of j.favs||[])await DB.put('favs',x);for(const x of j.rps||[])if(x?.id)await DB.put('rps',x);
+    $('#hNote').textContent=`导入了 ${(j.runs||[]).length} 条搜集记录、${(j.rps||[]).length} 条复刻记录、${(j.favs||[]).length} 条选题收藏。`}
   catch{$('#hNote').textContent='导入失败：不是这个工具导出的备份文件。'}refreshHist()});
+// ---------- 复刻记录：每次解析成功存一条，按链接去重 ----------
+let HT='S',HR_FO=false,HT_PICK=0;
+async function rpSave(el){const c=el._c;if(!c.post)return;
+  try{const old=await DB.get('rps',c.url);const r={id:c.url,url:c.url,src:c.src,post:c.post,ts:Date.now(),...opt(el),fav:!!old?.fav};
+    await DB.put('rps',r);c.saved=1;rpFavUi(el,r.fav);refreshHist()}catch(e){console.warn('复刻记录没存上',e)}}
+function rpFavUi(el,on){const b=el.querySelector('.rp-fav');if(!b)return;b.classList.remove('hidden');b.classList.toggle('on',on);b.textContent=on?'★ 已收藏':'☆ 收藏';b.setAttribute('aria-pressed',on)}
+async function rpFav(el){const c=el._c;if(!c.saved)return;try{const r=await DB.get('rps',c.url);if(!r)return;r.fav=!r.fav;await DB.put('rps',r);rpFavUi(el,r.fav);refreshHist()}catch{}}
+function rpUpd(el){const c=el._c;if(!c.saved)return;clearTimeout(c._u);c._u=setTimeout(async()=>{try{const r=await DB.get('rps',c.url);if(r){Object.assign(r,opt(el));await DB.put('rps',r)}}catch{}},600)}
+const rpTitle=p=>{const t=String(p?.title||'').trim()||String(p?.text||'').trim().split('\n')[0];return t.slice(0,60)||'（没有标题）'};
+function rpList(rps){rps.sort((a,b)=>b.ts-a.ts);const fc=rps.filter(r=>r.fav).length,ls=HR_FO?rps.filter(r=>r.fav):rps;
+  $('#hnR').textContent=rps.length||'';$('#hrFo').textContent=`★ 只看收藏${fc?' '+fc:''}`;
+  $('#hRp').innerHTML=ls.length?ls.map(r=>{const p=r.post||{},cv=p.images?.[0]?.url||'',id=esc(r.id);
+    return `<div class="h-it">${/^https:\/\//.test(cv)?`<img class="hr-th" src="${esc(cv)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;hr-th ph&quot;>无图</span>'">`:'<span class="hr-th ph">无图</span>'}
+    <div class="m"><b>${esc(rpTitle(p))}</b><div class="s">${esc(PPF[p.platform]||r.src||'')} · ${p.kind==='video'?'视频':'图文'} · ${when(r.ts)}${p.author?.name?' · '+esc(p.author.name):''}</div></div>
+    <button class="mini ghost st hr-fav${r.fav?' on':''}" type="button" data-id="${id}" aria-label="${r.fav?'取消收藏':'收藏'}" aria-pressed="${!!r.fav}">${r.fav?'★':'☆'}</button><button class="mini hr-open" type="button" data-id="${id}">打开</button><button class="mini ghost x hr-del" type="button" data-id="${id}" aria-label="删除这条复刻记录">×</button></div>`}).join('')
+    :`<p class="h-empty">${HR_FO?'还没有收藏的复刻。打开一条记录，点右上角「☆ 收藏」。':'还没有复刻记录。解析成功的爆款会自动存在这里，下次打开还在。'}</p>`}
+function hTab(t){HT=t;document.querySelectorAll('.h-tabs [data-h]').forEach(b=>{const on=b.dataset.h===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  $('#hList').classList.toggle('hidden',t!=='S');$('#hFav').classList.toggle('hidden',t!=='S');$('#hRp').classList.toggle('hidden',t!=='R');$('#hrFo').classList.toggle('hidden',t!=='R')}
+async function openRpRec(id){const r=await DB.get('rps',id);if(!r)return;closePops();
+  if(!$('#onb').classList.contains('hidden'))onbDone();
+  const has=TOPICS.length||Object.values(D).some(a=>Array.isArray(a)&&a.length);
+  $('#rpUrl').value=r.url;showOut(has?$('#outTitle').textContent:'复刻同款',!has);$('#prog').classList.add('hidden');setTab('R');
+  const el=rpMake({url:r.url,src:r.src||guessSrc(r.url),x:null});el.id='rpp-any';el._c.post=r.post;el._c.saved=1;
+  el.querySelector('.rpt').value=r.me||'';[['.rp-pf',r.pf],['.rp-lg',r.lg],['.rp-snd',r.snd]].forEach(([q,v])=>{const s=el.querySelector(q);if(v!=null&&[...s.options].some(o=>o.value===v))s.value=v});
+  const out=$('#rpAnyOut');out.innerHTML='';out.append(el);
+  el.querySelector('.rp-o1').innerHTML=rpPostHtml(r.post);setSt(el,1,'done');el.querySelector('.rp-parse').classList.add('hidden');el.querySelector('.rp-skip').classList.add('hidden');
+  const m=el.querySelector('.rp-s1 .rp-msg');m.className='rp-msg ok';m.textContent=`从历史记录打开 · ${when(r.ts)} 解析的，没有再扣算力`;
+  rpSync(el);rpFavUi(el,!!r.fav);el.scrollIntoView({block:'start'});
+  if(r.post?.kind==='video'){if(pkey())rpVideo(el);else{const vn=el.querySelector('.rp-vn');if(vn)vn.textContent='填上 popost Key 后重新打开，可以播放原视频'}}}
+$('#histPop').addEventListener('click',async e=>{const t=e.target;
+  const tb=t.closest('.h-tabs [data-h]');if(tb){hTab(tb.dataset.h);return}
+  if(t.closest('#hrFo')){HR_FO=!HR_FO;$('#hrFo').classList.toggle('on',HR_FO);$('#hrFo').setAttribute('aria-pressed',HR_FO);refreshHist();return}
+  const o=t.closest('.hr-open'),d=t.closest('.hr-del'),f=t.closest('.hr-fav');
+  if(o)openRpRec(o.dataset.id);
+  if(d&&confirm('删除这条复刻记录？删除后找不回来。')){await DB.del('rps',d.dataset.id);const el=$('#rpp-any');if(el?._c.url===d.dataset.id){el._c.saved=0;el.querySelector('.rp-fav')?.classList.add('hidden')}refreshHist()}
+  if(f){try{const r=await DB.get('rps',f.dataset.id);if(r){r.fav=!r.fav;await DB.put('rps',r);const el=$('#rpp-any');if(el?._c.url===r.id)rpFavUi(el,r.fav)}}catch{}refreshHist()}});
 refreshHist();
 
 // ---------- 首页：示例结果预览 ----------
