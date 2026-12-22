@@ -514,7 +514,7 @@ textarea.in{min-height:120px;padding:10px 12px;font-size:14px}
   <div class="card">
     <label class="lbl" for="em">发件邮箱</label>
     <div class="big"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg><input class="in" id="em" type="email" placeholder="例如 anna@某某agency.com" autocomplete="off"></div>
-    <label class="lbl" for="body">邮件正文 <span class="hint" style="font-weight:500">可选，只在你的浏览器里检查，不会发出去</span></label>
+    <label class="lbl" for="body">邮件正文 <span class="hint" style="font-weight:500">可选，扫骗局话术和正文链接，只在你的浏览器里查，不会发出去</span></label>
     <textarea class="in" id="body" placeholder="把整封邮件贴进来，包括里面的链接。正文越全，查得越准。"></textarea>
     <div class="actions">
       <button class="btn primary lg" id="goMail"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>开始辨别</button>
@@ -763,7 +763,9 @@ function lookalike(h){const lab=root(h).split('.')[0].replace(/[-_]/g,'');const 
   for(const b of BRANDS){if(lab===b)return null;if(norm===b||(lab.length>=5&&lev(lab,b)<=1&&b.length>=5)||(norm.includes(b)&&lab!==b&&(lab!==norm||/official|support|partner|creator|collab|team|verify|login|global|hr|brand|ads|promo/.test(lab))))return b+'.com'}return null}
 function scanBody(text,senderDom){
   const out=[];if(!text.trim())return out;
-  for(const r of RULES){const m=[...new Set((text.match(r.re)||[]).map(x=>x.trim()))];if(m.length)out.push({lv:r.lv,t:'正文里有「'+r.t+'」的说法',d:'出现了：'+m.slice(0,5).map(x=>`<span class="hit">${esc(x)}</span>`).join('、')})}
+  let hit=0;
+  for(const r of RULES){const m=[...new Set((text.match(r.re)||[]).map(x=>x.trim()))];if(m.length){hit++;out.push({lv:r.lv,t:'正文里有「'+r.t+'」的说法',d:'出现了：'+m.slice(0,5).map(x=>`<span class="hit">${esc(x)}</span>`).join('、')})}}
+  if(!hit)out.push({lv:'ok',t:'正文没发现常见骗局话术',d:'对照了先付钱、下载文件、登录授权账号、拉去 Telegram / WhatsApp、催得很急、先提现这几类说法，都没出现。'});
   const urls=[...new Set((text.match(/https?:\/\/[^\s<>"')\]]+|\b(?:www\.)[^\s<>"')\]]+/gi)||[]))];
   const hs=[...new Set(urls.map(host).filter(Boolean))];
   const sr=senderDom?root(senderDom):'';
@@ -776,6 +778,7 @@ function scanBody(text,senderDom){
   if(look.length)out.push({lv:'bad',t:'链接域名像是在模仿大公司',d:look.map(x=>`<span class="hit">${esc(x.h)}</span> 像 ${esc(x.b)}`).join('；')});
   if(other.length)out.push({lv:'info',t:`正文里有 ${other.length} 个和发件域名不同的链接`,d:other.slice(0,8).map(esc).join('、')+'。点之前确认是品牌官网或常见的网盘、文档站。'});
   else if(hs.length)out.push({lv:'ok',t:'正文链接都和发件域名一致',d:hs.map(esc).join('、')});
+  else out.push({lv:'info',t:'正文里没有链接',d:'对方后面再发链接或附件过来，记得贴进来再查一遍。'});
   return out;
 }
 const DEMO={em:'brand.collab.amazon@gmail.com',body:`Hi there!
