@@ -450,6 +450,27 @@ textarea.in{min-height:120px;padding:10px 12px;font-size:14px}
 .side-price .price{margin-top:10px}
 .side-box .log .empty{padding:4px 0}
 .tabc.on .ic,.logo{box-shadow:none}
+
+/* ===== 右侧花费栏 + 步骤可点 ===== */
+.mainc .wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.rail{position:sticky;top:84px}
+.rail .cost{margin:0;padding:22px}
+.rail .spent{flex-wrap:wrap}.rail .spent b{font-size:36px}.rail .spent span{flex-basis:100%;margin-top:4px;font-size:12.5px}
+.rail .log-h{display:flex;justify-content:space-between;font-size:12px;color:var(--faint);margin-top:18px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.rail .log{max-height:calc(100vh - 300px);margin-top:0;font-size:13px}
+.rail .log .li{grid-template-columns:16px 1fr auto;padding:9px 0}
+.rail .log .c{max-width:none;white-space:nowrap}
+.rail .log .empty{padding:12px 0;line-height:1.6}
+.side-box .card{padding:14px 16px}.side-mask{margin-top:0;padding-top:0;border-top:0}
+#stepper .st{cursor:pointer;font:inherit;text-align:left;transition:border-color .15s,background .15s}
+#stepper .st:disabled{cursor:not-allowed;opacity:.55}
+#stepper .st:not(:disabled):hover{border-color:var(--blue3)}
+#stepper .st.view{background:var(--blue2,#eef2ff)}
+#stepper{position:sticky;top:64px;z-index:5;background:var(--bg);padding:8px 0;margin-top:-8px}
+.flash{animation:flash 1.2s ease}
+@keyframes flash{0%{box-shadow:0 0 0 3px rgba(37,99,235,.35)}100%{box-shadow:0 0 0 0 rgba(37,99,235,0)}}
+@media (max-width:1200px){.mainc .wrap{grid-template-columns:1fr}.rail{position:static}.rail .log{max-height:320px}}
+#t-find .card,#coOut,#pplOut .person{scroll-margin-top:140px}
 </style>
 </head>
 <body>
@@ -483,9 +504,6 @@ textarea.in{min-height:120px;padding:10px 12px;font-size:14px}
   </div>
 <div class="side-box">
   <div class="card">
-    <div class="card-h" style="margin-bottom:4px"><h3>本次花费</h3><span class="sp"></span><span class="hint" id="bal"></span></div>
-    <div class="spent"><b id="tot">$0.0000</b><span>按每次调用的实际扣费累计</span></div>
-    <div class="log" id="log"><div class="empty">还没有调用。</div></div>
     <label class="mask-sw chk side-mask"><input type="checkbox" id="mask" checked><span><b>截图打码</b><small>邮箱显示成 a***n@…，录屏直接能用</small></span></label>
   </div>
   <details class="side-price">
@@ -536,7 +554,7 @@ textarea.in{min-height:120px;padding:10px 12px;font-size:14px}
 <!-- ============ 找甲方 ============ -->
 <section class="tab" id="t-find">
   <div class="stepper" id="stepper">
-    <div class="st on"><i>1</i>输入公司</div><div class="st"><i>2</i>选对官网</div><div class="st"><i>3</i>找对接人</div><div class="st"><i>4</i>拿到邮箱</div>
+    <button type="button" class="st on" data-st="0"><i>1</i>输入公司</button><button type="button" class="st" data-st="1" disabled><i>2</i>选对官网</button><button type="button" class="st" data-st="2" disabled><i>3</i>找对接人</button><button type="button" class="st" data-st="3" disabled><i>4</i>拿到邮箱</button>
   </div>
   <div class="card">
     <label class="lbl" for="co">想合作的公司</label>
@@ -666,8 +684,14 @@ Thanks,
   </div>
 </section>
 </main>
-
-
+<aside class="rail" aria-label="本次花费">
+  <div class="card cost">
+    <div class="card-h"><h3>本次花费</h3><span class="sp"></span><span class="hint" id="bal"></span></div>
+    <div class="spent"><b id="tot">$0.0000</b><span>按每次调用的实际扣费累计，免费接口记 $0</span></div>
+    <div class="log-h"><span>调用明细</span><span>花费</span></div>
+    <div class="log" id="log"><div class="empty">还没有调用。查一次就会在这里列出每一步。</div></div>
+  </div>
+</aside>
 </div>
 </div>
 </div>
@@ -878,11 +902,16 @@ function companyCard(c){if(!c||!(c.name||c.domain))return '';const emp=pick(c,'m
 const TITLES=['Influencer Marketing','Creator Partnerships','Partnerships','Marketing','Growth','Brand','Community','Developer Relations'];
 $('#titles').innerHTML=TITLES.map((t,i)=>`<label><input type="checkbox" value="${t}" ${i<2?'checked':''}>${t}</label>`).join('');
 $('#titles').addEventListener('change',e=>{const c=$$('#titles input:checked');if(c.length>3)e.target.checked=false});
-const stage=n=>$$('#stepper .st').forEach((el,i)=>{el.classList.toggle('on',i===n);el.classList.toggle('done',i<n);el.querySelector('i').textContent=i<n?'✓':i+1});
+let REACH=0;
+const stage=n=>{REACH=n;$$('#stepper .st').forEach((el,i)=>{el.classList.toggle('on',i===Math.min(n,3));el.classList.toggle('done',i<n);el.disabled=i>n;el.querySelector('i').textContent=i<n?'✓':i+1})};
+const stTarget=i=>[$('#co').closest('.card'),$('#coOut .cands')?$('#coOut'):$('#brandCard'),$('#pplCard'),$('#pplOut .person .more:not(.hidden)')?.closest('.person')||$('#pplCard')][i];
+$('#stepper').addEventListener('click',e=>{const b=e.target.closest('.st');if(!b||b.disabled)return;const el=stTarget(+b.dataset.st);if(!el||el.classList.contains('hidden'))return;
+  $$('#stepper .st').forEach(x=>x.classList.toggle('view',x===b));el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');if(+b.dataset.st===0)$('#co').focus({preventScroll:true})});
+function resetFind(){CO=null;PPL=[];$('#brandCard').classList.add('hidden');$('#brandCard').innerHTML='';$('#repOut').innerHTML='';$('#pplCard').classList.add('hidden');$('#pplOut').innerHTML='';stage(0)}
 let CO=null,PPL=[];
 $('#goCo').onclick=async()=>{
   const v=$('#co').value.trim();if(!v)return $('#co').focus();if(needKey())return;
-  const out=$('#coOut');
+  const out=$('#coOut');resetFind();
   if(/\.[a-z]{2,}$/i.test(v)&&!/\s/.test(v)){selectCo({domain:host(v),company_name:host(v)});out.innerHTML=`<p class="hint" style="margin:14px 0 0">直接用域名 ${esc(host(v))}</p>`;return}
   out.innerHTML='<p class="hint" style="margin:14px 0 0;display:flex;gap:8px;align-items:center"><span class="spin"></span>正在找官网…</p>';$('#goCo').disabled=true;
   const r=await call(`找「${v}」的官网`,'hunterio','/domain-finder',{queryParams:{company:v,limit:6}},false);$('#goCo').disabled=false;
