@@ -287,7 +287,6 @@ aside .card{margin:0}
 
 /* ---------- 大气版：放大层级和留白 ---------- */
 body{font-size:15px}
-.topbar{height:64px;padding:0 28px}
 .hero{background:radial-gradient(1400px 420px at 15% -30%,color-mix(in srgb,var(--blue) 18%,transparent),transparent),radial-gradient(900px 360px at 95% 0%,color-mix(in srgb,var(--blue) 8%,transparent),transparent),var(--card)}
 .hero-in,.wrap{max-width:1320px}
 .hero-in{padding:72px 32px 0}
@@ -471,13 +470,29 @@ textarea.in{min-height:120px;padding:10px 12px;font-size:14px}
 @keyframes flash{0%{box-shadow:0 0 0 3px rgba(37,99,235,.35)}100%{box-shadow:0 0 0 0 rgba(37,99,235,0)}}
 @media (max-width:1200px){.mainc .wrap{grid-template-columns:1fr}.rail{position:static}.rail .log{max-height:320px}}
 #t-find .card,#coOut,#pplOut .person{scroll-margin-top:140px}
+
+/* ---------- 两个工具共用的顶栏尺寸：切换时不跳 ---------- */
+@view-transition{navigation:auto}
+::view-transition-group(root){animation-duration:.12s}
+html{scrollbar-gutter:stable}
+.topbar{height:56px;padding:0 20px;view-transition-name:topbar}
+.topbar .home{width:350px;flex:none}
+.topbar .brand{line-height:1.25;white-space:nowrap}
+.topbar .tb-r .mini{height:32px}
+.topbar .switch a{white-space:nowrap}
+@media (max-width:1200px){.topbar .home{width:170px}.topbar .brand small{display:none}}
+@media (max-width:1040px){.topbar .tb-t:not(#kLbl):not(#pkLbl){display:none}.topbar .brand{display:none}.topbar .home{width:auto;flex:none}}
+@media (max-width:720px){.topbar{padding:0 12px;gap:8px;flex-wrap:nowrap}.topbar .home{width:auto;flex:none}.topbar .brand{display:none}.topbar .switch{margin-left:0}.topbar .switch a{padding:0 9px}.topbar .tb-r{gap:6px}.topbar .tb-r .mini{padding:0 9px}#kLbl,#pkLbl{display:none}}
+.topbar .switch,.topbar .logo,.topbar .tb-r>*,.topbar .tb-r .mini{flex:none}
+.topbar .switch a{gap:0}
+@media (max-width:480px){.topbar .sw-x{display:none}.topbar{padding:0 10px;gap:6px}}
 </style>
 </head>
 <body>
 <header class="topbar">
   <a class="home" href="/deal"><div class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 32 32"><path d="M9 16.5l4.5 4.5L23 11.5" stroke="#fff" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <div class="brand">接单工作台<small>辨商单邮件，主动找甲方，一键写邮件</small></div></a>
-  <nav class="switch" aria-label="切换工具"><a href="/">爆款选题</a><a href="/deal" class="on" aria-current="page">接单工作台</a></nav>
+  <nav class="switch" aria-label="切换工具"><a href="/"><span class="sw-x">爆款</span>选题</a><a href="/deal" class="on" aria-current="page">接单<span class="sw-x">工作台</span></a></nav>
   <div class="tb-r">
     <div class="pop-w"><button class="mini" id="kBtn" type="button" aria-expanded="false"><span class="dot" id="kDot"></span><span id="kLbl">Monid Key</span><span aria-hidden="true">▾</span></button>
       <div class="pop hidden" id="kPop" role="dialog" aria-label="Monid API Key">

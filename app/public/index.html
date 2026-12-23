@@ -553,13 +553,29 @@ details.log:not([open]){display:none}
   .trow .t-acts{width:100%;padding-left:38px}
   .r-acts{display:none}
 }
+
+/* ---------- 两个工具共用的顶栏尺寸：切换时不跳 ---------- */
+@view-transition{navigation:auto}
+::view-transition-group(root){animation-duration:.12s}
+html{scrollbar-gutter:stable}
+.topbar{height:56px;padding:0 20px;view-transition-name:topbar}
+.topbar .home{width:350px;flex:none}
+.topbar .brand{line-height:1.25;white-space:nowrap}
+.topbar .tb-r .mini{height:32px}
+.topbar .switch a{white-space:nowrap}
+@media (max-width:1200px){.topbar .home{width:170px}.topbar .brand small{display:none}}
+@media (max-width:1040px){.topbar .tb-t:not(#kLbl):not(#pkLbl){display:none}.topbar .brand{display:none}.topbar .home{width:auto;flex:none}}
+@media (max-width:720px){.topbar{padding:0 12px;gap:8px;flex-wrap:nowrap}.topbar .home{width:auto;flex:none}.topbar .brand{display:none}.topbar .switch{margin-left:0}.topbar .switch a{padding:0 9px}.topbar .tb-r{gap:6px}.topbar .tb-r .mini{padding:0 9px}#kLbl,#pkLbl{display:none}}
+.topbar .switch,.topbar .logo,.topbar .tb-r>*,.topbar .tb-r .mini{flex:none}
+.topbar .switch a{gap:0}
+@media (max-width:480px){.topbar .sw-x{display:none}.topbar{padding:0 10px;gap:6px}}
 </style>
 </head>
 <body>
 <header class="topbar">
   <a class="home" id="home" href="/" title="回到首页"><div class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 32 32"><path d="M8 24V15M16 24V8M24 24V18" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/></svg></div>
   <div class="brand">爆款选题工作台<small>搜集各平台爆款，一键出选题</small></div></a>
-  <nav class="switch" aria-label="切换工具"><a href="/" class="on" aria-current="page">爆款选题</a><a href="/deal">接单工作台</a></nav>
+  <nav class="switch" aria-label="切换工具"><a href="/" class="on" aria-current="page"><span class="sw-x">爆款</span>选题</a><a href="/deal">接单<span class="sw-x">工作台</span></a></nav>
   <div class="tb-r">
     <div class="pop-w"><button class="mini" id="histBtn" type="button" aria-expanded="false" aria-controls="histPop"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span class="tb-t">历史记录</span><span class="cnt" id="histN"></span></button>
       <div class="pop hidden" id="histPop" role="dialog" aria-label="历史记录">
